@@ -2,6 +2,7 @@
 #include "bateria.h"
 #include "nav.h"
 #include "hal.h"
+#include "ui.h"
 #include "imagen.h"
 
 #include <ctype.h>
@@ -32,6 +33,13 @@ static void al_pulsar_atras(lv_event_t *e)
 {
     (void)e;
     nav_atras();
+}
+
+/* Тушит экран целиком (звук продолжает играть); касание включает обратно */
+static void al_apagar_pantalla(lv_event_t *e)
+{
+    (void)e;
+    reposo_apagar();
 }
 
 /* Botón de cabecera: 44 px de ancho para que se acierte con el dedo */
@@ -90,10 +98,14 @@ lv_obj_t *comun_cabecera(lv_obj_t *pantalla, const char *texto, bool con_atras, 
             lv_obj_align(img, LV_ALIGN_LEFT_MID, 6, 0);
             x_titulo = 6 + mini->header.w + 6;
         }
-        /* Hueco a la derecha para tres botones de cabecera */
-        lv_obj_set_width(etiqueta, PANTALLA_ANCHO - x_titulo - 3 * 44);
+        /* Право на четыре кнопки шапки: три свои экрана + тушить экран */
+        lv_obj_set_width(etiqueta, PANTALLA_ANCHO - x_titulo - 4 * 44);
         lv_obj_align(etiqueta, LV_ALIGN_LEFT_MID, x_titulo, 0);
     }
+
+    /* Отключение экрана: звук продолжает играть; любое касание включает */
+    lv_obj_t *apagar = boton_cabecera(cabecera, LV_SYMBOL_EYE_CLOSE, al_apagar_pantalla);
+    lv_obj_align(apagar, LV_ALIGN_RIGHT_MID, 0, 0);
 
     if (titulo != NULL) {
         *titulo = etiqueta;
@@ -391,17 +403,23 @@ void comun_texto_seguro(const char *origen, char *destino, size_t tam)
 }
 
 
-/* Teclado propio: solo mayúsculas, números y espacio (lo que hace falta
+/* Teclado propio: mayúsculas y minúsculas, números y espacio (lo que hace
  * para buscar), con teclas más grandes que el de serie. «1#» y «ABC» son
  * los textos que LVGL reconoce para cambiar de modo. */
+/* Кнопки «abc» и «ABC» LVGL сам понимает: переключают регистр */
 static const char *mapa_letras[] = {
     "Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P", "\n",
-    "A", "S", "D", "F", "G", "H", "J", "K", "L", "\n",
+    "abc", "A", "S", "D", "F", "G", "H", "J", "K", "L", "\n",
     "1#", "Z", "X", "C", "V", "B", "N", "M", LV_SYMBOL_BACKSPACE, "\n",
+    " ", LV_SYMBOL_OK, ""};
+static const char *mapa_letras_bajas[] = {
+    "q", "w", "e", "r", "t", "y", "u", "i", "o", "p", "\n",
+    "ABC", "a", "s", "d", "f", "g", "h", "j", "k", "l", "\n",
+    "1#", "z", "x", "c", "v", "b", "n", "m", LV_SYMBOL_BACKSPACE, "\n",
     " ", LV_SYMBOL_OK, ""};
 static const lv_btnmatrix_ctrl_t control_letras[] = {
     1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
-    1, 1, 1, 1, 1, 1, 1, 1, 1,
+    1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
     LV_KEYBOARD_CTRL_BTN_FLAGS | 2, 2, 2, 2, 2, 2, 2, 2, LV_BTNMATRIX_CTRL_CHECKED | 3,
     6, LV_KEYBOARD_CTRL_BTN_FLAGS | 2};
 
@@ -424,6 +442,7 @@ lv_obj_t *comun_teclado(lv_obj_t *pantalla, lv_obj_t *campo, lv_coord_t alto)
     lv_obj_set_style_pad_all(teclado, 3, 0);
     lv_obj_set_style_pad_gap(teclado, 3, 0);
     lv_keyboard_set_map(teclado, LV_KEYBOARD_MODE_TEXT_UPPER, mapa_letras, control_letras);
+    lv_keyboard_set_map(teclado, LV_KEYBOARD_MODE_TEXT_LOWER, mapa_letras_bajas, control_letras);
     lv_keyboard_set_map(teclado, LV_KEYBOARD_MODE_SPECIAL, mapa_numeros, control_numeros);
     lv_keyboard_set_mode(teclado, LV_KEYBOARD_MODE_TEXT_UPPER);
     lv_keyboard_set_textarea(teclado, campo);

@@ -7,6 +7,7 @@
  * aleatorio, salta a otra emisora al azar.
  */
 #include "nav.h"
+#include "datos.h"
 #include "comun.h"
 #include "bateria.h"
 #include "ajustes.h"
@@ -37,6 +38,10 @@ static lv_obj_t *icono_dormir;
 static lv_timer_t *vigilante;
 static lv_timer_t *temporizador_aviso;
 static bool llego_a_sonar;  /* para distinguir «no arrancó» de «se cortó» */
+
+/* Список станций страны текущей станции — для кнопок «предыдущая/следующая» */
+static ListaEmisoras pais_lista;
+static int pais_pos;
 static char ultimo_estado[160];
 static uint32_t hora_mirada_ms;
 
@@ -54,7 +59,7 @@ static void mostrar_estado(const char *texto, uint32_t color)
  * altavoz se queda en silencio y conviene que se note) */
 static const char *texto_sonando(void)
 {
-    return ajustes.salida_externa ? TR("Playing on the DAC", "Sonando por el DAC") : TR("Playing", "Sonando");
+    return ajustes.salida_externa ? TR("Playing on the DAC", "Звук через DAC") : TR("Playing", "Играет");
 }
 
 static void pintar_favorito(void)
@@ -75,7 +80,7 @@ static void pintar_detalle(void)
     const char *regla = datos_zona_pais(nav.pais.codigo);
     int hora, minuto;
     if (regla != NULL && hal_hora_en(regla, &hora, &minuto)) {
-        snprintf(texto, sizeof(texto), TR("Local time %02d:%02d · %s", "Hora local %02d:%02d · %s"), hora, minuto, calidad);
+        snprintf(texto, sizeof(texto), TR("Local time %02d:%02d · %s", "Местное время %02d:%02d · %s"), hora, minuto, calidad);
     } else {
         snprintf(texto, sizeof(texto), "%s", calidad);
     }
@@ -88,10 +93,20 @@ static void pintar_detalle(void)
 /* Rellena los textos con la emisora de nav (al entrar o al saltar a otra) */
 static void pintar_emisora(void)
 {
-    /* «Mis emisoras» usa un código propio («SD») que no es un país: solo
-     * vale si el nombre coincide con el del país de ese código */
+    /* Flecha y toque del país: solo si el código es un país real (no «MI»,
+     * mis emisoras) y su mapa está en el globo; si no, el toque sería
+     * «muerto». Si el nombre guardado difiere del actual (por ejemplo, una
+     * favorita guardada con el nombre de otra versión), se actualiza: así el
+     * toque funciona en vez de ignorarse. */
     Pais pais;
-    bool es_pais = datos_buscar_pais(nav.pais.codigo, &pais) && strcmp(pais.nombre, nav.pais.nombre) == 0;
+    bool es_pais = strcmp(nav.pais.codigo, "MI") != 0 && datos_buscar_pais(nav.pais.codigo, &pais);
+    if (es_pais) {
+        if (strcmp(pais.nombre, nav.pais.nombre) != 0) {
+            strncpy(nav.pais.nombre, pais.nombre, sizeof(nav.pais.nombre) - 1);
+            nav.pais.nombre[sizeof(nav.pais.nombre) - 1] = '\0';
+        }
+        es_pais = datos_region_de_pais(&nav.indice, nav.pais.codigo) != NULL;
+    }
     if (es_pais) {
         lv_label_set_text_fmt(titulo_cabecera, "%s  " LV_SYMBOL_RIGHT, nav.pais.nombre);
         lv_obj_add_flag(titulo_cabecera, LV_OBJ_FLAG_CLICKABLE);
@@ -110,12 +125,74 @@ static void al_tocar_pais(lv_event_t *e)
     nav_ir_al_pais();
 }
 
+/* Список станций страны текущей станции (для «Мои станции» — их список);
+ * заодно запоминаем позицию играющей. Без списка кнопки не создаются. */
+static void cargar_lista_pais(void)
+{
+    datos_liberar_emisoras(&pais_lista);
+    pais_pos = -1;
+    if (strcmp(nav.pais.codigo, "MI") == 0) {
+        if (!datos_cargar_mis_emisoras(&pais_lista) || pais_lista.num == 0) {
+            datos_liberar_emisoras(&pais_lista);
+            return;
+        }
+    } else if (!datos_cargar_emisoras(nav.pais.codigo, &pais_lista) || pais_lista.num == 0) {
+        datos_liberar_emisoras(&pais_lista);
+        return;
+    }
+    for (uint16_t i = 0; i < pais_lista.num; i++) {
+        if (strcmp(pais_lista.emisoras[i].url, nav.emisora.url) == 0) {
+            pais_pos = i;
+            break;
+        }
+    }
+}
+
+/* Включить станцию по позиции в списке страны; по кругу, как в сборнике */
+static void empezar(void);
+static void cambiar_emisora(int pos)
+{
+    if (pais_lista.num == 0) {
+        return;
+    }
+    if (pos >= pais_lista.num) {
+        pos = 0;
+    }
+    if (pos < 0) {
+        pos = pais_lista.num - 1;
+    }
+    nav.emisora = pais_lista.emisoras[pos];
+    pais_pos = pos;
+    pintar_emisora();
+    empezar();
+}
+
+static void al_anterior(lv_event_t *e)
+{
+    (void)e;
+    if (temporizador_aviso != NULL) {
+        lv_timer_del(temporizador_aviso);
+        temporizador_aviso = NULL;
+    }
+    cambiar_emisora(pais_pos - 1);
+}
+
+static void al_siguiente_btn(lv_event_t *e)
+{
+    (void)e;
+    if (temporizador_aviso != NULL) {
+        lv_timer_del(temporizador_aviso);
+        temporizador_aviso = NULL;
+    }
+    cambiar_emisora(pais_pos + 1);
+}
+
 static void empezar(void)
 {
     nav_reproducir();
     llego_a_sonar = false;
     lv_label_set_text(icono_boton, LV_SYMBOL_STOP);
-    mostrar_estado(TR("Connecting...", "Conectando..."), COLOR_SECUNDARIO);
+    mostrar_estado(TR("Connecting...", "Соединение..."), COLOR_SECUNDARIO);
 }
 
 static void parar(void)
@@ -124,7 +201,7 @@ static void parar(void)
     ajustes_recordar_parada();  /* parada a propósito: que no vuelva a sonar sola */
     nav.hay_sonando = false;
     lv_label_set_text(icono_boton, LV_SYMBOL_PLAY);
-    mostrar_estado(TR("Stopped", "Parado"), COLOR_SECUNDARIO);
+    mostrar_estado(TR("Stopped", "Остановлено"), COLOR_SECUNDARIO);
 }
 
 static void siguiente_aleatoria(void)
@@ -190,7 +267,7 @@ static void vigilar(lv_timer_t *t)
         break;
     }
     case AUDIO_CONECTANDO:
-        mostrar_estado(TR("Connecting...", "Conectando..."), COLOR_SECUNDARIO);
+        mostrar_estado(TR("Connecting...", "Соединение..."), COLOR_SECUNDARIO);
         break;
     case AUDIO_ERROR:
     case AUDIO_PARADO:
@@ -204,10 +281,10 @@ static void vigilar(lv_timer_t *t)
         nav.hay_sonando = false;
         lv_label_set_text(icono_boton, LV_SYMBOL_PLAY);
         if (nav.aleatoria) {
-            mostrar_estado(TR("Not responding: finding another...", "No responde: buscando otra..."), COLOR_ERROR);
+            mostrar_estado(TR("Not responding: finding another...", "Не отвечает: ищем другую..."), COLOR_ERROR);
         } else {
-            mostrar_estado(llego_a_sonar ? TR("The station dropped", "Se ha cortado la emisora")
-                                         : TR("This station could not be played", "No se pudo reproducir esta emisora"),
+            mostrar_estado(llego_a_sonar ? TR("The station dropped", "Станция прервалась")
+                                         : TR("This station could not be played", "Не удалось воспроизвести станцию"),
                            COLOR_ERROR);
         }
         printf("Fallo: %s\n", nav.emisora.nombre);
@@ -243,7 +320,7 @@ static void al_pulsar_favorito(lv_event_t *e)
     bool ahora = ajustes_alternar_favorito(&nav.emisora, &nav.pais);
     pintar_favorito();
     if (!ahora && ajustes.num_favoritos >= MAX_FAVORITOS && !ajustes_es_favorito(nav.emisora.url)) {
-        mostrar_estado(TR("You already have 20 favorites: remove one", "Ya tienes 20 favoritos: quita alguno"), COLOR_ERROR);
+        mostrar_estado(TR("You already have 20 favorites: remove one", "Уже 20 избранных: уберите один"), COLOR_ERROR);
     }
 }
 
@@ -287,6 +364,7 @@ static void al_borrar(lv_event_t *e)
     /* Que no nos llamen con la pantalla borrada; pero solo si sigue siendo
      * el nuestro: la pantalla que nos sustituye ya puso el suyo */
     bateria_al_cambiar_quitar(colocar_volumen);
+    datos_liberar_emisoras(&pais_lista);
 }
 
 /* Etiqueta de una línea que se desplaza si no cabe */
@@ -328,6 +406,7 @@ lv_obj_t *pantalla_sonando(void)
     lv_obj_add_event_cb(titulo_cabecera, al_tocar_pais, LV_EVENT_CLICKED, NULL);
     lv_obj_set_ext_click_area(titulo_cabecera, 8);
     lv_obj_t *favorito = comun_boton_cabecera(cabecera, SIMBOLO_ESTRELLA, al_pulsar_favorito);
+    lv_obj_align(favorito, LV_ALIGN_RIGHT_MID, -44, 0);
     icono_favorito = lv_obj_get_child(favorito, 0);
 
     etiqueta_nombre = crear_texto(pantalla, &radio_28, COLOR_TEXTO, ALTO_CABECERA + 14);
@@ -343,6 +422,19 @@ lv_obj_t *pantalla_sonando(void)
     lv_obj_t *dormir = crear_boton_redondo(pantalla, 66, 44, COLOR_LINEA, &radio_14, al_pulsar_dormir, &icono_dormir);
     lv_obj_align_to(dormir, boton, LV_ALIGN_OUT_LEFT_MID, -22, 0);
     pintar_dormir();
+
+    /* Стрелки «предыдущая/следующая» по списку страны текущей станции;
+     * в случайном режиме вместо них остаётся кнопка «другая» */
+    cargar_lista_pais();
+    if (!nav.aleatoria && pais_lista.num > 0) {
+        lv_obj_t *icono_prev, *icono_next;
+        lv_obj_t *prev = crear_boton_redondo(pantalla, 46, 44, COLOR_LINEA, &radio_20, al_anterior, &icono_prev);
+        lv_label_set_text(icono_prev, LV_SYMBOL_PREV);
+        lv_obj_align_to(prev, boton, LV_ALIGN_OUT_RIGHT_MID, 14, 0);
+        lv_obj_t *next = crear_boton_redondo(pantalla, 46, 44, COLOR_LINEA, &radio_20, al_siguiente_btn, &icono_next);
+        lv_label_set_text(icono_next, LV_SYMBOL_NEXT);
+        lv_obj_align_to(next, prev, LV_ALIGN_OUT_RIGHT_MID, 8, 0);
+    }
 
     /* En modo aleatorio, botón para saltar a otra emisora */
     if (nav.aleatoria) {
@@ -393,7 +485,7 @@ lv_obj_t *pantalla_sonando(void)
     if (misma && (estado == AUDIO_SONANDO || estado == AUDIO_CONECTANDO)) {
         lv_label_set_text(icono_boton, LV_SYMBOL_STOP);
         llego_a_sonar = (estado == AUDIO_SONANDO);
-        mostrar_estado(llego_a_sonar ? texto_sonando() : TR("Connecting...", "Conectando..."),
+        mostrar_estado(llego_a_sonar ? texto_sonando() : TR("Connecting...", "Соединение..."),
                        llego_a_sonar ? COLOR_ACENTO : COLOR_SECUNDARIO);
     } else {
         empezar();

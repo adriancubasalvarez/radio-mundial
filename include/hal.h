@@ -133,6 +133,7 @@ void hal_red_cortes_borrar(void);
 
 /* Nombre de la red que crea la radio cuando el portal está abierto */
 const char *hal_red_portal(void);
+int hal_red_motivo_fallo(void);
 
 /* Abre el portal para elegir otra WiFi */
 void hal_red_configurar(void);
@@ -147,6 +148,21 @@ void hal_segundo_plano(void (*tarea)(void));
 
 /* Cierra el portal sin cambiar nada (vuelve a la WiFi guardada) */
 void hal_red_cancelar(void);
+
+/* ---------- Скан сетей и прямое подключение из меню ---------- */
+
+/* Запускает скан Wi-Fi сетей в фоне (экран не блокируется) */
+void hal_red_scan(void);
+
+/* -1: скан ещё идёт; иначе — число найденных сетей (0 и больше) */
+int hal_red_scan_resultado(void);
+
+/* Данные n-й сети: имя (UTF-8), уровень сигнала в dBm и есть ли пароль */
+void hal_red_scan_red(int n, char *ssid, size_t n_ssid, int *senal, bool *abierta);
+
+/* Подключиться к сети напрямую: с паролем или без. Подключение сохраняется
+ * в памяти платы и станет сетью по умолчанию. Результат — hal_red_estado(). */
+void hal_red_conectar(const char *ssid, const char *clave);
 
 /* ---------- Ajustes persistentes ---------- */
 
@@ -195,6 +211,15 @@ uint8_t *hal_sd_leer(const char *ruta, size_t *tam);
 /* Escribe (sustituye) un archivo de texto en la SD */
 bool hal_sd_escribir(const char *ruta, const char *texto);
 
+/* Перечень папок и файлов mp3 в каталоге SD: сначала папки, потом файлы,
+ * и те и другие по алфавиту. tipo[i]: 0 папка, 1 mp3-файл. Возвращает число
+ * записей (<= max); -1, если нет карты или каталога. Скрытые имена (с точкой
+ * в начале) пропускаются, без длинных имён FAT. */
+int hal_sd_entradas(const char *dir, char entradas[][72], uint8_t tipo[], int max);
+
+/* Собирает путь из каталога и имени: «/Папка/файл.mp3» */
+void hal_sd_ruta(const char *dir, const char *nombre, char *destino, size_t tam);
+
 /* ---------- Audio ---------- */
 
 /* Empieza a reproducir una emisora; si ya sonaba otra, la para antes */
@@ -228,6 +253,29 @@ void audio_salida(bool externa);
 
 /* Nivel de la música desde la última llamada (pico), de 0 a 255 */
 uint8_t audio_nivel(void);
+
+/* ---------- MP3 с карты памяти ---------- */
+
+/* Воспроизвести mp3 с карты вместо станции (текущий звук остановится).
+ * Результат — audio_estado(); конец файла для интерфейса — AUDIO_PARADO. */
+void audio_reproducir_archivo(const char *ruta);
+
+/* Пауза или продолжение mp3 с карты */
+bool audio_pausa(void);
+
+/* true, если mp3 с карты сейчас на паузе */
+bool audio_en_pausa(void);
+
+/* true, если играет mp3 с карты (а не станция) */
+bool audio_archivo_sonando(void);
+
+/* Сколько секунд прошло и длина текущего mp3 (для полосы прогресса) */
+void audio_progreso(int *segundos, int *largo);
+
+/* Последнее техническое сообщение библиотеки звука; если файл с карты не
+ * заиграл, интерфейс показывает его на экране, чтобы было видно, в чём
+ * дело (формат, чтение карты, память). Пустая строка, если ничего не было. */
+const char *audio_ultimo_aviso(void);
 
 /* Título de lo que suena (metadatos ICY), en UTF-8; "" si la emisora no
  * lo envía o aún no ha llegado */

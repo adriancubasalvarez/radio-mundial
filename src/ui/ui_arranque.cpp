@@ -38,10 +38,10 @@ static void reanudar(void)
     nav_reproducir();
 }
 
-/* Después del logo: el mapamundi y, si había una emisora, que vuelva a sonar */
+/* Después del logo: el menú principal y, si había una emisora, que vuelva a sonar */
 static void empezar(void)
 {
-    nav_ir(PANT_MUNDO);
+    nav_ir(PANT_MENU);
     reanudar();
 }
 
@@ -77,13 +77,13 @@ static void elegir_idioma(void)
 {
     lv_obj_t *pantalla = comun_pantalla();
     lv_obj_t *titulo = lv_label_create(pantalla);
-    lv_label_set_text(titulo, "Choose your language\nElige tu idioma");
+    lv_label_set_text(titulo, "Choose your language\nВыберите язык");
     lv_obj_set_style_text_font(titulo, &radio_20, 0);
     lv_obj_set_style_text_color(titulo, lv_color_hex(COLOR_ACENTO), 0);
     lv_obj_set_style_text_align(titulo, LV_TEXT_ALIGN_CENTER, 0);
     lv_obj_align(titulo, LV_ALIGN_TOP_MID, 0, 18);
     boton_idioma(pantalla, "English", false, 86);
-    boton_idioma(pantalla, "Español", true, 156);
+    boton_idioma(pantalla, "Русский", true, 156);
     lv_scr_load_anim(pantalla, LV_SCR_LOAD_ANIM_FADE_ON, 300, 0, true);
 }
 
@@ -143,11 +143,19 @@ void ui_arranque(void)
     lv_obj_fade_in(nombre, TIEMPO_FUNDIDO, TIEMPO_FUNDIDO / 2);
 
     lv_obj_t *firma = lv_label_create(pantalla);
-    lv_label_set_text(firma, TR("by " MARCA_AUTOR, "por " MARCA_AUTOR));
+    lv_label_set_text(firma, TR("by " MARCA_AUTOR, "от " MARCA_AUTOR));
     lv_obj_set_style_text_font(firma, &radio_20, 0);
     lv_obj_set_style_text_color(firma, lv_color_hex(COLOR_TEXTO), 0);
     lv_obj_align(firma, LV_ALIGN_TOP_MID, 0, y + 38);
     lv_obj_fade_in(firma, TIEMPO_FUNDIDO, TIEMPO_FUNDIDO);
+
+    /* Подпись русской версии — под автором оригинала */
+    lv_obj_t *fork = lv_label_create(pantalla);
+    lv_label_set_text(fork, MARCA_FORK);
+    lv_obj_set_style_text_font(fork, &radio_14, 0);
+    lv_obj_set_style_text_color(fork, lv_color_hex(COLOR_SECUNDARIO), 0);
+    lv_obj_align(fork, LV_ALIGN_TOP_MID, 0, y + 64);
+    lv_obj_fade_in(fork, TIEMPO_FUNDIDO, TIEMPO_FUNDIDO);
 
     lv_obj_t *version = lv_label_create(pantalla);
     lv_label_set_text(version, MARCA_VERSION);

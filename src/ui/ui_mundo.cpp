@@ -66,9 +66,9 @@ static void pie_por_defecto(void)
         nav.hay_sonando = false;
         if (hal_red_estado() == RED_CONECTANDO) {
             /* sin icono: ya está el rojo de la esquina (bateria.cpp) */
-            poner_pie(TR("Connecting to Wi-Fi...", "Conectando a la WiFi..."), COLOR_SECUNDARIO);
+            poner_pie(TR("Connecting to Wi-Fi...", "Подключение к Wi-Fi..."), COLOR_SECUNDARIO);
         } else {
-            poner_pie(TR("Tap a region", "Toca una región"), COLOR_SECUNDARIO);
+            poner_pie(TR("Tap a region", "Выберите регион"), COLOR_SECUNDARIO);
         }
     }
 }
@@ -153,11 +153,19 @@ static void al_tocar_mapa(lv_event_t *e)
 static void al_tocar_pie(lv_event_t *e)
 {
     (void)e;
-    if (nav.hay_sonando && ajustes.hay_ultima) {
+    if (!nav.hay_sonando) {
+        return;
+    }
+    if (ajustes.hay_ultima) {
         nav.emisora = ajustes.ultima.emisora;
         memset(&nav.pais, 0, sizeof(nav.pais));
         strncpy(nav.pais.codigo, ajustes.ultima.pais, sizeof(nav.pais.codigo) - 1);
         strncpy(nav.pais.nombre, ajustes.ultima.nombre_pais, sizeof(nav.pais.nombre) - 1);
+        nav.aleatoria = false;
+        nav_ir(PANT_SONANDO);
+    } else {
+        /* última no recordada: abrir lo que suena ahora mismo */
+        nav.emisora = nav.sonando;
         nav.aleatoria = false;
         nav_ir(PANT_SONANDO);
     }
@@ -167,6 +175,13 @@ static void al_pulsar_favoritos(lv_event_t *e)
 {
     (void)e;
     nav_ir(PANT_FAVORITOS);
+}
+
+/* Короткий тап по шапке — главное меню (долгое — настройки) */
+static void al_menu(lv_event_t *e)
+{
+    (void)e;
+    nav_ir(PANT_MENU);
 }
 
 static void al_mantener_cabecera(lv_event_t *e)
@@ -208,15 +223,17 @@ lv_obj_t *pantalla_mundo(void)
     lv_obj_t *pantalla = comun_pantalla();
     lv_obj_add_event_cb(pantalla, al_borrar, LV_EVENT_DELETE, NULL);
     lv_obj_t *cabecera = comun_cabecera(pantalla, "Radio Mundial", false, NULL);
-    comun_boton_cabecera(cabecera, SIMBOLO_ALEATORIO, al_pulsar_aleatoria);
+    lv_obj_t *aleatoria = comun_boton_cabecera(cabecera, SIMBOLO_ALEATORIO, al_pulsar_aleatoria);
+    lv_obj_align(aleatoria, LV_ALIGN_RIGHT_MID, -44, 0);
     lv_obj_t *favoritos = comun_boton_cabecera(cabecera, SIMBOLO_ESTRELLA, al_pulsar_favoritos);
-    lv_obj_align(favoritos, LV_ALIGN_RIGHT_MID, -44, 0);
+    lv_obj_align(favoritos, LV_ALIGN_RIGHT_MID, -88, 0);
     lv_obj_t *buscar = comun_boton_cabecera(cabecera, SIMBOLO_BUSCAR, al_pulsar_buscar);
-    lv_obj_align(buscar, LV_ALIGN_RIGHT_MID, -88, 0);
+    lv_obj_align(buscar, LV_ALIGN_RIGHT_MID, -132, 0);
 
     /* Mantener pulsado el logo o el título 2 segundos abre los ajustes
      * (idioma y red WiFi) */
     lv_obj_add_flag(cabecera, LV_OBJ_FLAG_CLICKABLE);
+    lv_obj_add_event_cb(cabecera, al_menu, LV_EVENT_CLICKED, NULL);
     lv_obj_add_event_cb(cabecera, al_mantener_cabecera, LV_EVENT_LONG_PRESSED, NULL);
 
     /* El pie se crea antes que el mapa por si falta el mapa */
@@ -286,4 +303,3 @@ void ui_inicio(void)
     red_ui_iniciar();
     ui_arranque();
 }
-

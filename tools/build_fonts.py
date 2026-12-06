@@ -32,7 +32,7 @@ SIMBOLOS = "FontAwesome5-Solid+Brands+Regular.woff"
 TAMANOS = [14, 20, 28]
 
 # ASCII imprimible + Latin-1 (á, é, í, ó, ú, ñ, ü, ç, ß, ¿, ¡...)
-RANGO_TEXTO = "0x20-0x7E,0xA0-0xFF"
+RANGO_TEXTO = "0x20-0x7E,0xA0-0xFF,0x400-0x45F"
 
 # Símbolos de LVGL 8 (lista copiada de scripts/built_in_font/built_in_font_gen.py)
 RANGO_SIMBOLOS = (
@@ -46,6 +46,8 @@ RANGO_SIMBOLOS = (
     # y para el reposo: el tiempo, la hoja (calidad del aire), flechas y ubicación
     ",0xF185,0xF186,0xF0C2,0xF6C4,0xF6C3,0xF73D,0xF740,0xF2DC,0xF0E7,0xF75F"
     ",0xF06C,0xF062,0xF063,0xF3C5"
+    # замок для закрытых сетей Wi-Fi, папка для плеера с карты
+    ",0xF023,0xF07B"
 )
 
 # Iconos grandes del tiempo para el reposo

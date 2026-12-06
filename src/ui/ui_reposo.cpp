@@ -69,9 +69,9 @@ static lv_obj_t *aire_nivel, *aire_valores, *aire_marca, *sol;
 static const char *nombre_dia(int d, bool corto)
 {
     static const char *const EN[] = {"Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"};
-    static const char *const ES[] = {"domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"};
+    static const char *const ES[] = {"воскресенье", "понедельник", "вторник", "среда", "четверг", "пятница", "суббота"};
     static const char *const EN_C[] = {"Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"};
-    static const char *const ES_C[] = {"Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"};
+    static const char *const ES_C[] = {"Вс", "Пн", "Вт", "Ср", "Чт", "Пт", "Сб"};
     d = (d % 7 + 7) % 7;
     return corto ? TR(EN_C[d], ES_C[d]) : TR(EN[d], ES[d]);
 }
@@ -80,8 +80,8 @@ static const char *nombre_mes(int m)
 {
     static const char *const EN[] = {"January", "February", "March", "April", "May", "June", "July",
                                      "August", "September", "October", "November", "December"};
-    static const char *const ES[] = {"enero", "febrero", "marzo", "abril", "mayo", "junio", "julio",
-                                     "agosto", "septiembre", "octubre", "noviembre", "diciembre"};
+    static const char *const ES[] = {"января", "февраля", "марта", "апреля", "мая", "июня", "июля",
+                                     "августа", "сентября", "октября", "ноября", "декабря"};
     m = (m - 1 + 12) % 12;
     return TR(EN[m], ES[m]);
 }
@@ -199,7 +199,7 @@ static void crear_tiempo(lv_obj_t *p)
 static void crear_aire(lv_obj_t *p)
 {
     lv_obj_t *titulo = texto(p, &radio_20, COLOR_SECUNDARIO);
-    lv_label_set_text(titulo, TR(ICONO_HOJA "  Air quality", ICONO_HOJA "  Calidad del aire"));
+    lv_label_set_text(titulo, TR(ICONO_HOJA "  Air quality", ICONO_HOJA "  Качество воздуха"));
     lv_obj_align(titulo, LV_ALIGN_TOP_MID, 0, 14);
     aire_nivel = texto(p, &radio_28, COLOR_TEXTO);
     lv_obj_align(aire_nivel, LV_ALIGN_TOP_MID, 0, 52);
@@ -230,7 +230,7 @@ static void crear_aire(lv_obj_t *p)
     lv_obj_align(sol, LV_ALIGN_TOP_MID, 0, 168);
     /* Open-Meteo pide citar la fuente (licencia CC BY 4.0) */
     lv_obj_t *fuente = texto(p, &radio_14, COLOR_LINEA + 0x303030);
-    lv_label_set_text(fuente, TR("Weather: Open-Meteo.com", "Tiempo: Open-Meteo.com"));
+    lv_label_set_text(fuente, TR("Weather: Open-Meteo.com", "Погода: Open-Meteo.com"));
     lv_obj_align(fuente, LV_ALIGN_BOTTOM_MID, 0, -8);
 }
 
@@ -255,8 +255,9 @@ static void actualizar_reloj(void)
     if (hal_fecha(&anio, &mes, &dia, &semana)) {
         char f[60];
         if (idioma_es) {
-            snprintf(f, sizeof(f), "%s, %d de %s", nombre_dia(semana, false), dia, nombre_mes(mes));
-            f[0] = (char)(f[0] - 'a' + 'A');  /* «Martes», con mayúscula */
+            /* По-русски: «воскресенье, 6 декабря» — без «de» и без смены
+             * регистра первого байта (он ломал UTF-8, «в» терялась) */
+            snprintf(f, sizeof(f), "%s, %d %s", nombre_dia(semana, false), dia, nombre_mes(mes));
         } else {
             snprintf(f, sizeof(f), "%s, %s %d", nombre_dia(semana, false), nombre_mes(mes), dia);
         }
@@ -324,7 +325,7 @@ static void actualizar_aire(void)
         char *punto = strchr(pm, '.');
         if (punto) *punto = ',';
     }
-    lv_label_set_text_fmt(aire_valores, TR("European index %d  ·  PM2.5 %s µg/m³", "Índice europeo %d  ·  PM2,5 %s µg/m³"),
+    lv_label_set_text_fmt(aire_valores, TR("European index %d  ·  PM2.5 %s µg/m³", "Индекс Европы %d  ·  PM2,5 %s мкг/м³"),
                           t->indice_aire, pm);
     lv_label_set_text_fmt(sol, "#FFC845 " ICONO_SOL ICONO_ARRIBA "# %s      #FF9A5A " ICONO_SOL ICONO_ABAJO "# %s",
                           t->sale_sol, t->pone_sol);
@@ -407,6 +408,16 @@ static void dormir(void)
     actualizar_tiempo();
     actualizar_aire();
     hal_brillo(BRILLO_REPOSO);
+}
+
+/* Полное отключение экрана: как reposo, но экран потушен совсем (0 %).
+ * Звук продолжает играть; любое касание возвращает экран (reposo_despertar). */
+void reposo_apagar(void)
+{
+    if (capa == NULL) {
+        dormir();
+    }
+    hal_brillo(0);
 }
 
 static void vigilar(lv_timer_t *t)

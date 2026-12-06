@@ -8,7 +8,7 @@
 EstadoNav nav;
 
 #define MAX_PILA 8
-#define DURACION_ANIM 200 /* ms de la animación de cambio de pantalla */
+#define DURACION_ANIM 120 /* ms de la animación: más corta, los toques caen menos en «cambiando()» */
 
 static Pantalla pila[MAX_PILA];
 static int tope = -1;
@@ -16,6 +16,7 @@ static int tope = -1;
 static lv_obj_t *construir(Pantalla pantalla)
 {
     switch (pantalla) {
+    case PANT_MENU:     return pantalla_menu();
     case PANT_MUNDO:    return pantalla_mundo();
     case PANT_REGION:   return pantalla_region();
     case PANT_PAISES:   return pantalla_paises();
@@ -25,6 +26,8 @@ static lv_obj_t *construir(Pantalla pantalla)
     case PANT_RECIENTES: return pantalla_recientes();
     case PANT_ACTUALIZAR: return pantalla_actualizar();
     case PANT_UBICACION: return pantalla_ubicacion();
+    case PANT_RED: return pantalla_red();
+    case PANT_ARCHIVOS: return pantalla_archivos();
     case PANT_BUSCAR:   return pantalla_buscar();
     case PANT_GENERO:   return pantalla_genero();
     case PANT_MIS_EMISORAS: return pantalla_mis_emisoras();
@@ -96,15 +99,22 @@ void nav_reproducir(void)
 
 void nav_ir_al_pais(void)
 {
+    if (cambiando()) {
+        return;
+    }
     const Region *region = datos_region_de_pais(&nav.indice, nav.pais.codigo);
-    if (region == NULL || cambiando()) {
+    if (region == NULL) {
+        /* Страны нет на карте (случайная или своя станция с чужим кодом):
+         * не молчать, а показать глобус — иначе тап выглядит «умершим» */
+        nav_ir(PANT_MUNDO);
         return;
     }
     nav.region = *region;
-    pila[0] = PANT_MUNDO;
-    pila[1] = PANT_REGION;
-    pila[2] = PANT_EMISORAS;
-    tope = 2;
+    pila[0] = PANT_MENU;
+    pila[1] = PANT_MUNDO;
+    pila[2] = PANT_REGION;
+    pila[3] = PANT_EMISORAS;
+    tope = 3;
     mostrar(PANT_EMISORAS, LV_SCR_LOAD_ANIM_MOVE_RIGHT);
 }
 
@@ -119,8 +129,8 @@ void nav_reiniciar(void)
     /* Sin pasar por nav_ir(): la carga de la pantalla vacía aún «está en
      * marcha» y nav_ir() la ignoraría */
     tope = 0;
-    pila[0] = PANT_MUNDO;
-    mostrar(PANT_MUNDO, LV_SCR_LOAD_ANIM_FADE_ON);
+    pila[0] = PANT_MENU;
+    mostrar(PANT_MENU, LV_SCR_LOAD_ANIM_FADE_ON);
 }
 
 void nav_atras(void)

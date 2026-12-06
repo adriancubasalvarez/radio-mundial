@@ -14,6 +14,7 @@
 #include <lvgl.h>
 
 typedef enum {
+    PANT_MENU,
     PANT_MUNDO,
     PANT_REGION,
     PANT_PAISES,
@@ -29,6 +30,8 @@ typedef enum {
     PANT_RECIENTES,
     PANT_ACTUALIZAR,
     PANT_UBICACION,
+    PANT_RED,
+    PANT_ARCHIVOS,
 } Pantalla;
 
 /* Lo elegido hasta ahora en el recorrido */
@@ -59,6 +62,7 @@ void nav_ir_al_pais(void);
 void nav_reiniciar(void);
 
 /* Constructores de cada pantalla (devuelven un objeto pantalla de LVGL) */
+lv_obj_t *pantalla_menu(void);
 lv_obj_t *pantalla_mundo(void);
 lv_obj_t *pantalla_region(void);
 lv_obj_t *pantalla_paises(void);
@@ -71,6 +75,10 @@ lv_obj_t *pantalla_favoritos(void);
 lv_obj_t *pantalla_recientes(void);
 lv_obj_t *pantalla_actualizar(void);
 lv_obj_t *pantalla_ubicacion(void);
+/* Выбор Wi-Fi сети на самой радио: скан, список, пароль */
+lv_obj_t *pantalla_red(void);
+/* MP3 с карты памяти */
+lv_obj_t *pantalla_archivos(void);
 lv_obj_t *pantalla_buscar(void);
 lv_obj_t *pantalla_genero(void);
 lv_obj_t *pantalla_mis_emisoras(void);

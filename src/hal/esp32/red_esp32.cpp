@@ -177,6 +177,20 @@ static void atender_improv(void)
 
 static bool con_pmf = false;
 
+/* Причина последнего разрыва связи: чтобы экран Wi-Fi мог показать,
+ * что именно не сработало (пароль, нет сети 2,4 ГГц, слабый сигнал...) */
+static int motivo_fallo = 0;
+static uint32_t cuando_motivo = 0;
+
+static void al_evento_red(WiFiEvent_t evento, WiFiEventInfo_t info)
+{
+    if (evento == ARDUINO_EVENT_WIFI_STA_DISCONNECTED) {
+        motivo_fallo = info.wifi_sta_disconnected.reason;
+        cuando_motivo = millis();
+        Serial.printf("WiFi: разрыв, motivo %d\n", motivo_fallo);
+    }
+}
+
 static void conectar_guardada(bool pmf)
 {
     wifi_config_t config;
@@ -186,6 +200,7 @@ static void conectar_guardada(bool pmf)
         esp_wifi_set_config(WIFI_IF_STA, &config);
     }
     con_pmf = pmf;
+    motivo_fallo = 0;
     WiFi.disconnect(false, false);  /* sin borrar la WiFi guardada */
     esp_wifi_connect();
     Serial.printf("Conectando a la WiFi guardada (%s PMF)...\n", pmf ? "con" : "sin");
@@ -202,7 +217,12 @@ void red_iniciar(void)
     snprintf(nombre_portal, sizeof(nombre_portal), "RadioMundial-%02X%02X", mac[4], mac[5]);
 
     WiFi.mode(WIFI_STA);
+    /* Каналы 1-13: по умолчанию ядро разрешает только 1-11, а роутеры в России
+     * часто стоят на 12 или 13 — с ними подключение не проходило бы никогда */
+    esp_wifi_set_country_code("RU", false);
+    WiFi.onEvent(al_evento_red);
     WiFi.setSleep(false);  // sin ahorro de energía: el audio no se corta
+    WiFi.setAutoReconnect(true);  // связь восстанавливается сама без циклов
     WiFi.setHostname("radio-mundial");
     configTzTime(ZONA_HORARIA, "pool.ntp.org", "time.google.com");
 
@@ -213,6 +233,21 @@ void red_iniciar(void)
         abrir_portal();
     }
 }
+
+/* Скан идёт синхронно (как в Improv), но в своей фонов задаче: асинхронный
+ * WiFi.scanNetworks(true) в этом ядре опирается на события Wi-Fi и часто
+ * даёт FAILED, а синхронный вызов проверен на этой плате. Пока идёт скан,
+ * редкие попытки подключения (см. red_atender) приостановлены: esp_wifi
+ * не сканирует в середине попытки (busy), и наоборот. */
+
+#define MAX_SCAN_REDES 32
+
+static char ssids_scan[MAX_SCAN_REDES][33];
+static int senales_scan[MAX_SCAN_REDES];
+static bool abiertas_scan[MAX_SCAN_REDES];
+static volatile int num_scan = 0;
+static volatile bool scan_en_curso = false;
+static portMUX_TYPE cerrojo_scan = portMUX_INITIALIZER_UNLOCKED;
 
 void red_atender(void)
 {
@@ -249,10 +284,11 @@ void red_atender(void)
                       ultima_senal, (unsigned)cortes);
         estado = RED_CONECTANDO;
         inicio_conexion = millis();
-    } else if (!conectada && estado == RED_CONECTANDO && !con_pmf &&
+    } else if (!conectada && estado == RED_CONECTANDO && !scan_en_curso && !con_pmf &&
                millis() - inicio_conexion > TIEMPO_SIN_PMF) {
         conectar_guardada(true);  // quizá la red exige PMF (WPA3)
-    } else if (!conectada && estado == RED_CONECTANDO && millis() - inicio_conexion > TIEMPO_CONEXION) {
+    } else if (!conectada && estado == RED_CONECTANDO && !scan_en_curso &&
+               millis() - inicio_conexion > TIEMPO_CONEXION) {
         abrir_portal();  // no hay manera: que el usuario revise la WiFi
     }
 }
@@ -279,6 +315,12 @@ void hal_red_cortes_borrar(void)
     cortes = 0;
 }
 
+/* Код последнего разрыва (0 — ничего свежего не было) */
+int hal_red_motivo_fallo(void)
+{
+    return motivo_fallo;
+}
+
 const char *hal_red_portal(void)
 {
     return nombre_portal;
@@ -298,6 +340,96 @@ void hal_red_cancelar(void)
         WiFi.mode(WIFI_STA);
         conectar_guardada(false);
     }
+}
+
+/* ---------- Скан сетей и прямое подключение ---------- */
+
+static void scan_en_fondo(void)
+{
+    /* Если станция в середине попытки подключиться (после перезагрузки или
+     * с неправильным паролем), скан вернёт busy: прерываем попытку, red_atender
+     * начнёт её заново после скана. К подключённой радио не трогаем: скан
+     * и так идёт без остановки музыки. */
+    if (estado == RED_CONECTANDO) {
+        WiFi.disconnect(false, false);
+        vTaskDelay(pdMS_TO_TICKS(200));
+    }
+    int encontradas = WIFI_SCAN_FAILED;
+    for (int intento = 0; intento < 2 && encontradas < 0; intento++) {
+        if (intento > 0) {
+            vTaskDelay(pdMS_TO_TICKS(500));
+        }
+        encontradas = WiFi.scanNetworks();
+    }
+    int n = 0;
+    if (encontradas > 0) {
+        for (int i = 0; i < encontradas && n < MAX_SCAN_REDES; i++) {
+            strncpy(ssids_scan[n], WiFi.SSID(i).c_str(), sizeof(ssids_scan[0]) - 1);
+            ssids_scan[n][sizeof(ssids_scan[0]) - 1] = '\0';
+            senales_scan[n] = WiFi.RSSI(i);
+            abiertas_scan[n] = WiFi.encryptionType(i) == WIFI_AUTH_OPEN;
+            n++;
+        }
+        Serial.printf("Скан WiFi: найдено %d сетей\n", encontradas);
+    } else {
+        Serial.println("Скан WiFi: не удался");
+    }
+    WiFi.scanDelete();
+    taskENTER_CRITICAL(&cerrojo_scan);
+    num_scan = n;
+    scan_en_curso = false;
+    taskEXIT_CRITICAL(&cerrojo_scan);
+}
+
+static void scan_tarea(void *)
+{
+    scan_en_fondo();
+    vTaskDelete(NULL);
+}
+
+void hal_red_scan(void)
+{
+    if (estado == RED_PORTAL || scan_en_curso) {
+        return;  /* в портале список сетей даёт сам портал */
+    }
+    WiFi.mode(WIFI_STA);
+    taskENTER_CRITICAL(&cerrojo_scan);
+    num_scan = 0;
+    scan_en_curso = true;
+    taskEXIT_CRITICAL(&cerrojo_scan);
+    if (xTaskCreatePinnedToCore(scan_tarea, "scan_wifi", 6144, NULL, 1, NULL, 0) != pdPASS) {
+        scan_en_curso = false;  /* не хватило памяти: не зависаем */
+    }
+}
+
+int hal_red_scan_resultado(void)
+{
+    return scan_en_curso ? -1 : num_scan;
+}
+
+void hal_red_scan_red(int n, char *ssid, size_t n_ssid, int *senal, bool *abierta)
+{
+    strncpy(ssid, ssids_scan[n], n_ssid - 1);
+    ssid[n_ssid - 1] = '\0';
+    *senal = senales_scan[n];
+    *abierta = abiertas_scan[n];
+}
+
+void hal_red_conectar(const char *ssid, const char *clave)
+{
+    Serial.printf("Conectando directamente a «%s»...\n", ssid);
+    if (estado == RED_PORTAL) {
+        gestor.stopConfigPortal();
+    }
+    WiFi.mode(WIFI_STA);
+    /* Креды сохраняются в NVS сами (persistent включён по умолчанию):
+     * эта сеть станет сохранённой и подхватится после перезагрузки */
+    WiFi.disconnect(false, false);
+    WiFi.begin(ssid, clave);
+    motivo_fallo = 0;
+    con_pmf = false;           /* тот же порядок, что у сохранённой WiFi */
+    estado = RED_CONECTANDO;
+    inicio_conexion = millis();
 }
 
 /* Descarga http (el tiempo y la ubicación). Se llama desde una tarea en
