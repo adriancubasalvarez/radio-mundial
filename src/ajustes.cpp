@@ -97,6 +97,7 @@ void ajustes_cargar(void)
     }
     ajustes.salida_externa = doc["salida_externa"] | false;
     ajustes.bateria_vista = doc["bateria_vista"] | false;
+    ajustes.fahrenheit = doc["fahrenheit"] | false;
     /* Idioma: "en" o "es"; si no está, el primer arranque lo pregunta */
     const char *idioma = doc["idioma"] | "";
     ajustes.idioma_elegido = idioma[0] != '\0';
@@ -167,6 +168,7 @@ void ajustes_guardar(void)
     doc["luz_brillo"] = ajustes.luz_brillo;
     doc["salida_externa"] = ajustes.salida_externa;
     doc["bateria_vista"] = ajustes.bateria_vista;
+    doc["fahrenheit"] = ajustes.fahrenheit;
     if (ajustes.idioma_elegido) {
         doc["idioma"] = ajustes.espanol ? "es" : "en";
     }

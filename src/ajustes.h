@@ -50,6 +50,7 @@ typedef struct {
     bool salida_externa;      /* audio por un DAC externo (I2S) en lugar del altavoz */
     bool bateria_vista;       /* alguna vez hubo batería conectada: solo entonces se
                                  avisa de que el interruptor está apagado */
+    bool fahrenheit;          /* temperaturas en grados Fahrenheit (false: Celsius) */
     bool hay_ultima;
     EmisoraGuardada ultima;
     EmisoraGuardada favoritos[MAX_FAVORITOS];

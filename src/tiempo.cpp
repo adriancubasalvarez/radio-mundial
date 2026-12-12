@@ -184,6 +184,16 @@ const Tiempo *tiempo_actual(void)
     return &actual;
 }
 
+/* Valor de una temperatura tal y como hay que mostrarla: los datos llegan
+ * siempre en °C; si el usuario eligió °F en Ajustes, se convierte */
+int tiempo_grados(int celsius)
+{
+    if (ajustes.fahrenheit) {
+        return (int)lroundf(celsius * 9.0f / 5.0f + 32.0f);
+    }
+    return celsius;
+}
+
 /* Códigos WMO de Open-Meteo: 0 despejado, 1-3 nubes, 45-48 niebla,
  * 51-57 llovizna, 61-67 lluvia, 71-77 nieve, 80-82 chubascos,
  * 85-86 chubascos de nieve, 95-99 tormenta */
