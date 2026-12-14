@@ -83,6 +83,12 @@
   #me-contador, #me-nota { color: var(--suave); font-size: .85rem; }
   #me-estado { margin: 10px 0 0; min-height: 1.5em; }
   @media (max-width: 420px) { .me li { flex-wrap: wrap; } .me li > div { flex-basis: 100%; } }
+  .apoyo { margin-top: 32px; padding: 16px 20px; background: var(--tarjeta); border: 1px solid var(--linea); border-radius: 12px; }
+  .apoyo h2 { margin: 0 0 8px; }
+  .apoyo p { margin: 0 0 12px; color: var(--suave); }
+  .apoyo-boton { display: inline-block; background: var(--acento); color: var(--fondo); font-weight: 700; text-decoration: none;
+                 border-radius: 10px; padding: 10px 20px; }
+  .apoyo-boton:hover { filter: brightness(1.08); }
   footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--linea); color: var(--suave); font-size: .9rem; }
 </style>
 </head>
@@ -166,9 +172,16 @@
     <li><strong>Linux: port missing, or an error when opening it?</strong> On Ubuntu, Linux Mint and Debian, open a terminal and type exactly this: <code>sudo usermod -aG dialout $USER</code> (keep the <code>$</code>; it is replaced by your user name). Then log out and back in, or restart, and try again in Chrome, Chromium or Edge. On Arch-based systems the group is usually <code>uucp</code> instead of <code>dialout</code>.</li>
   </ul>
 
+  <section class="apoyo">
+    <h2>Support the project</h2>
+    <p>Radio Mundial is free, and so are the stations, maps and weather it uses. If you find it useful, a tip helps me keep putting time into new features and cases.</p>
+    <a class="apoyo-boton" href="https://buymeacoffee.com/adriancubas" rel="noopener">☕ Buy me a coffee</a>
+  </section>
+
   <footer>
     A project by <strong>@Adriancubas1980</strong> ·
     <a href="../manual/">Manual</a> ·
+    <a href="https://buymeacoffee.com/adriancubas" rel="noopener">☕ Leave a tip</a> ·
     <a href="https://www.youtube.com/@Adriancubas1980" rel="noopener">YouTube</a> ·
     <a href="https://github.com/adriancubasalvarez/radio-mundial" rel="noopener">Source code on GitHub</a><br>
     Code GPL-3.0 · Content CC BY-NC-SA 4.0 · Stations from <a href="https://www.radio-browser.info/" rel="noopener">radio-browser.info</a> · Maps from Natural Earth · Weather from <a href="https://open-meteo.com/" rel="noopener">Open-Meteo.com</a>

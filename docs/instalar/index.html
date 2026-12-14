@@ -83,6 +83,12 @@
   #me-contador, #me-nota { color: var(--suave); font-size: .85rem; }
   #me-estado { margin: 10px 0 0; min-height: 1.5em; }
   @media (max-width: 420px) { .me li { flex-wrap: wrap; } .me li > div { flex-basis: 100%; } }
+  .apoyo { margin-top: 32px; padding: 16px 20px; background: var(--tarjeta); border: 1px solid var(--linea); border-radius: 12px; }
+  .apoyo h2 { margin: 0 0 8px; }
+  .apoyo p { margin: 0 0 12px; color: var(--suave); }
+  .apoyo-boton { display: inline-block; background: var(--acento); color: var(--fondo); font-weight: 700; text-decoration: none;
+                 border-radius: 10px; padding: 10px 20px; }
+  .apoyo-boton:hover { filter: brightness(1.08); }
   footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--linea); color: var(--suave); font-size: .9rem; }
 </style>
 </head>
@@ -166,9 +172,16 @@
     <li><strong>Linux: ¿no sale el puerto o da error al abrirlo?</strong> En Ubuntu, Linux Mint y Debian, abre un terminal y escribe exactamente esto: <code>sudo usermod -aG dialout $USER</code> (con el <code>$</code>; se cambia solo por tu nombre de usuario). Después cierra la sesión y vuelve a entrar, o reinicia, y prueba otra vez en Chrome, Chromium o Edge. En sistemas basados en Arch el grupo suele ser <code>uucp</code> en lugar de <code>dialout</code>.</li>
   </ul>
 
+  <section class="apoyo">
+    <h2>Apoya el proyecto</h2>
+    <p>Radio Mundial es gratis, y también lo son las emisoras, los mapas y el tiempo que usa. Si te resulta útil, una propina me ayuda a seguir dedicándole tiempo a funciones y carcasas nuevas.</p>
+    <a class="apoyo-boton" href="https://buymeacoffee.com/adriancubas" rel="noopener">☕ Invítame a un café</a>
+  </section>
+
   <footer>
     Un proyecto de <strong>@Adriancubas1980</strong> ·
     <a href="../manual/es/">Manual</a> ·
+    <a href="https://buymeacoffee.com/adriancubas" rel="noopener">☕ Deja una propina</a> ·
     <a href="https://www.youtube.com/@Adriancubas1980" rel="noopener">YouTube</a> ·
     <a href="https://github.com/adriancubasalvarez/radio-mundial" rel="noopener">Código en GitHub</a><br>
     Código GPL-3.0 · Contenido CC BY-NC-SA 4.0 · Emisoras de <a href="https://www.radio-browser.info/" rel="noopener">radio-browser.info</a> · Mapas de Natural Earth · Tiempo de <a href="https://open-meteo.com/" rel="noopener">Open-Meteo.com</a>

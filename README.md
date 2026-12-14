@@ -96,6 +96,10 @@ python tools/build_paquete.py
 
 `build_paquete.py` writes `docs/emisoras/`, the package radios download from Settings. Publishing it to `main` updates every radio that asks for it.
 
+## Support the project
+
+Radio Mundial is free, and the stations, maps and weather it uses are free too. If you find it useful, you can [☕ buy me a coffee](https://buymeacoffee.com/adriancubas): it helps me keep putting time into new features and cases.
+
 ## Licenses
 
 - **Code** (firmware, tools, install page): **GPL-3.0** — see [`LICENSE`](LICENSE).

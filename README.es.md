@@ -94,6 +94,10 @@ python tools/build_paquete.py
 
 `build_paquete.py` escribe `docs/emisoras/`, el paquete que las radios descargan desde Ajustes. Al publicarlo en `main` llega a todas las radios que lo pidan.
 
+## Apoya el proyecto
+
+Radio Mundial es gratis, y también lo son las emisoras, los mapas y el tiempo que usa. Si te resulta útil, puedes [☕ invitarme a un café](https://buymeacoffee.com/adriancubas): me ayuda a seguir dedicándole tiempo a funciones y carcasas nuevas.
+
 ## Licencias
 
 - **Código** (firmware, herramientas, página de instalación): **GPL-3.0** — ver [`LICENSE`](LICENSE).
