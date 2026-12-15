@@ -71,11 +71,15 @@ th { color: var(--acento); }
   padding: 10px 18px;
   margin: 6px 0;
 }
+.apoyo { background: var(--tarjeta); border: 1px solid var(--linea); border-radius: 12px; padding: 16px 20px; margin-top: 44px; }
+.apoyo h2 { margin: 0 0 8px; padding-top: 0; border-top: 0; }
+.apoyo p { margin: 0 0 8px; color: var(--suave); }
 footer { color: var(--suave); font-size: .85rem; margin-top: 48px; border-top: 1px solid var(--linea); padding-top: 14px; }
 @media (max-width: 560px) { nav ol { columns: 1; } h1 { font-size: 1.7rem; } }
 @media print {
   body { background: #fff; color: #000; }
   a, h1, h2, h3, th { color: #000; }
   .intro, figcaption, footer { color: #444; }
-  nav, .nota { background: #eee; }
+  nav, .nota, .apoyo { background: #eee; }
+  .apoyo p { color: #444; }
 }
