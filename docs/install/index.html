@@ -91,6 +91,7 @@
   .apoyo-boton:hover { filter: brightness(1.08); }
   footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--linea); color: var(--suave); font-size: .9rem; }
 </style>
+<link rel="canonical" href="https://adriancubasalvarez.github.io/radio-mundial/install/">
 </head>
 <body>
 <main>
@@ -129,7 +130,7 @@
       <li>Wait until it finishes (1–2 minutes). Don't unplug the board.</li>
     </ol>
     <esp-web-install-button id="instalador" manifest="../firmware/manifest-fnk0104.json">
-      <button slot="activate">Install Radio Mundial</button>
+      <button slot="activate" data-goatcounter-click="instalar" data-goatcounter-title="Botón Instalar">Install Radio Mundial</button>
       <span slot="unsupported" class="aviso">Your browser can't install: use <strong>Chrome</strong> or <strong>Edge</strong> on a computer (not on a phone).</span>
       <span slot="not-allowed" class="aviso">Installing requires a secure page (https).</span>
     </esp-web-install-button>
@@ -175,16 +176,17 @@
   <section class="apoyo">
     <h2>Support the project</h2>
     <p>Radio Mundial is free, and so are the stations, maps and weather it uses. If you find it useful, a tip helps me keep putting time into new features and cases.</p>
-    <a class="apoyo-boton" href="https://buymeacoffee.com/adriancubas" rel="noopener">☕ Buy me a coffee</a>
+    <a class="apoyo-boton" href="https://buymeacoffee.com/adriancubas" data-goatcounter-click="cafe-recuadro" data-goatcounter-title="Café: recuadro" rel="noopener">☕ Buy me a coffee</a>
   </section>
 
   <footer>
     A project by <strong>@Adriancubas1980</strong> ·
     <a href="../manual/">Manual</a> ·
-    <a href="https://buymeacoffee.com/adriancubas" rel="noopener">☕ Leave a tip</a> ·
+    <a href="https://buymeacoffee.com/adriancubas" data-goatcounter-click="cafe-pie" data-goatcounter-title="Café: pie" rel="noopener">☕ Leave a tip</a> ·
     <a href="https://www.youtube.com/@Adriancubas1980" rel="noopener">YouTube</a> ·
     <a href="https://github.com/adriancubasalvarez/radio-mundial" rel="noopener">Source code on GitHub</a><br>
-    Code GPL-3.0 · Content CC BY-NC-SA 4.0 · Stations from <a href="https://www.radio-browser.info/" rel="noopener">radio-browser.info</a> · Maps from Natural Earth · Weather from <a href="https://open-meteo.com/" rel="noopener">Open-Meteo.com</a>
+    Code GPL-3.0 · Content CC BY-NC-SA 4.0 · Stations from <a href="https://www.radio-browser.info/" rel="noopener">radio-browser.info</a> · Maps from Natural Earth · Weather from <a href="https://open-meteo.com/" rel="noopener">Open-Meteo.com</a><br>
+    Privacy: this site uses no cookies. It counts visits and clicks anonymously with <a href="https://www.goatcounter.com" rel="noopener">GoatCounter</a>.
   </footer>
 </main>
 <script>
@@ -199,5 +201,6 @@
   });
 </script>
 <script type="module" src="../mis-emisoras.js"></script>
+<script data-goatcounter="https://radiomundial.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>
