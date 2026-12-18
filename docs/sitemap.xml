@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Lista de páginas para los buscadores. Cada página indica su versión en el otro idioma. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://adriancubasalvarez.github.io/radio-mundial/install/</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://adriancubasalvarez.github.io/radio-mundial/install/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://adriancubasalvarez.github.io/radio-mundial/instalar/"/>
+  </url>
+  <url>
+    <loc>https://adriancubasalvarez.github.io/radio-mundial/instalar/</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://adriancubasalvarez.github.io/radio-mundial/install/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://adriancubasalvarez.github.io/radio-mundial/instalar/"/>
+  </url>
+  <url>
+    <loc>https://adriancubasalvarez.github.io/radio-mundial/manual/</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://adriancubasalvarez.github.io/radio-mundial/manual/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://adriancubasalvarez.github.io/radio-mundial/manual/es/"/>
+  </url>
+  <url>
+    <loc>https://adriancubasalvarez.github.io/radio-mundial/manual/es/</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://adriancubasalvarez.github.io/radio-mundial/manual/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://adriancubasalvarez.github.io/radio-mundial/manual/es/"/>
+  </url>
+  <url>
+    <loc>https://adriancubasalvarez.github.io/radio-mundial/manual/backpack.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://adriancubasalvarez.github.io/radio-mundial/manual/backpack.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://adriancubasalvarez.github.io/radio-mundial/manual/es/mochila.html"/>
+  </url>
+  <url>
+    <loc>https://adriancubasalvarez.github.io/radio-mundial/manual/es/mochila.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://adriancubasalvarez.github.io/radio-mundial/manual/backpack.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://adriancubasalvarez.github.io/radio-mundial/manual/es/mochila.html"/>
+  </url>
+</urlset>
