@@ -38,6 +38,9 @@ typedef struct {
 /* Datos más recientes (hay = false hasta la primera descarga) */
 const Tiempo *tiempo_actual(void);
 
+/* Valor de una temperatura para mostrarlo: en °F si así está elegido */
+int tiempo_grados(int celsius);
+
 /* Llamarlo en cada vuelta del bucle: lanza la descarga cuando toca y
  * recoge el resultado cuando llega */
 void tiempo_atender(void);

@@ -275,7 +275,7 @@ static void actualizar_reloj(void)
 
     const Tiempo *t = tiempo_actual();
     if (t->hay) {
-        lv_label_set_text_fmt(resumen, "%s %d°", tiempo_icono(t->codigo, t->de_dia), t->temperatura);
+        lv_label_set_text_fmt(resumen, "%s %d°", tiempo_icono(t->codigo, t->de_dia), tiempo_grados(t->temperatura));
     }
 }
 
@@ -295,15 +295,15 @@ static void actualizar_tiempo(void)
     lv_label_set_text_fmt(ciudad, ICONO_UBICACION "  %s", t->ciudad);
     lv_label_set_text(icono, tiempo_icono(t->codigo, t->de_dia));
     lv_obj_set_style_text_color(icono, lv_color_hex(color_cielo(t->codigo, t->de_dia)), 0);
-    lv_label_set_text_fmt(temperatura, "%d°", t->temperatura);
+    lv_label_set_text_fmt(temperatura, "%d°", tiempo_grados(t->temperatura));
     lv_label_set_text_fmt(estado_cielo, "%s  " ICONO_ARRIBA "%d°  " ICONO_ABAJO "%d°", tiempo_texto(t->codigo),
-                          t->dia[0].maxima, t->dia[0].minima);
+                          tiempo_grados(t->dia[0].maxima), tiempo_grados(t->dia[0].minima));
     for (int i = 0; i < DIAS_PREVISION - 1; i++) {
         const DiaPrevision *d = &t->dia[i + 1];
         lv_label_set_text(dia_nombre[i], nombre_dia(d->dia_semana, true));
         lv_label_set_text(dia_icono[i], tiempo_icono(d->codigo, true));
         lv_obj_set_style_text_color(dia_icono[i], lv_color_hex(color_cielo(d->codigo, true)), 0);
-        lv_label_set_text_fmt(dia_temps[i], "%d°  #9FB3C8 %d°#", d->maxima, d->minima);
+        lv_label_set_text_fmt(dia_temps[i], "%d°  #9FB3C8 %d°#", tiempo_grados(d->maxima), tiempo_grados(d->minima));
     }
 }
 
