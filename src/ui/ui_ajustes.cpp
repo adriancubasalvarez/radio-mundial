@@ -7,7 +7,7 @@
  * Distribución (320x240): título arriba; botones grandes en dos columnas a
  * la izquierda (cuatro filas: idioma y alarmas, WiFi y luz, deslizador de
  * apagado, brillo y Cerrar) y una columna de iconos a la derecha, uno por
- * fila (ubicación, actualizar emisoras, salida de audio).
+ * fila (ubicación, actualizar emisoras, salida de audio y C°/F°).
  */
 #include "ui.h"
 #include "nav.h"
@@ -213,6 +213,24 @@ static void al_salida(lv_event_t *e)
     } else {
         quitar_aviso();
     }
+}
+
+/* Unidad de las temperaturas: cada toque alterna entre C° y F° */
+static const char *texto_grados(void)
+{
+    return ajustes.fahrenheit ? "F°" : "C°";
+}
+
+static void al_grados(lv_event_t *e)
+{
+    ajustes.fahrenheit = !ajustes.fahrenheit;
+    ajustes_guardar();
+    /* resaltado (como un botón marcado) mientras se muestran °F */
+    lv_obj_t *b = lv_event_get_target(e);
+    lv_obj_set_style_bg_color(b, lv_color_hex(ajustes.fahrenheit ? COLOR_ACENTO : COLOR_LINEA), 0);
+    lv_obj_t *etiqueta = lv_obj_get_child(b, 0);
+    lv_obj_set_style_text_color(etiqueta, lv_color_hex(ajustes.fahrenheit ? COLOR_FONDO : COLOR_TEXTO), 0);
+    lv_label_set_text(etiqueta, texto_grados());
 }
 
 /* El deslizador vale si el dedo empieza en su mitad izquierda y llega cerca
@@ -433,4 +451,6 @@ void ui_ajustes_abrir(void)
     if (ajustes.salida_externa) {
         lv_obj_set_style_text_font(lv_obj_get_child(salida, 0), &radio_14, 0);
     }
+    /* Unidad de las temperaturas, en la esquina inferior derecha */
+    boton_en(X_ICONOS, Y_FILA(3), ANCHO_ICONO, texto_grados(), ajustes.fahrenheit, al_grados);
 }
