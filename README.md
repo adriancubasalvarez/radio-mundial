@@ -4,7 +4,7 @@
 
 Desktop internet radio with a **touch world map**: tap a region, pick a country, a station… and it plays. Built for the maker community: a cheap board, no servers of its own, no API keys, and easy to install. Interface in English and Spanish.
 
-> **Status: works on the Freenove FNK0104.** The manual and the 3D case guide are still in progress.
+> **Status: works on the Freenove FNK0104.** The manual, the 3D case and the build guide are published.
 
 ## Install
 

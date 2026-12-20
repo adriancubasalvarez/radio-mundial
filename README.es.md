@@ -4,7 +4,7 @@
 
 Radio por Internet de escritorio con **mapamundi táctil**: tocas una región, eliges un país, una emisora… y suena. Pensada para la comunidad maker: placa barata, sin servidores propios ni claves de API, y fácil de instalar. Interfaz en inglés y en español.
 
-> **Estado: funciona en la Freenove FNK0104.** Faltan el manual y la guía de la carcasa 3D.
+> **Estado: funciona en la Freenove FNK0104.** El manual, la carcasa 3D y la guía de montaje están publicados.
 
 ## Instalar
 
